@@ -1,0 +1,18 @@
+# 1、核心框架与 Agent 记忆
+langchain==1.5.2
+langchain-core==1.8.4
+langgraph==1.2.24
+langgraph-checkpoint==4.3.2
+
+# 2、模型接入
+langchain-deepseek==1.0.1     # DeepSeek
+langchain-openai==1.1.11      # 千问兼容接口、Embedding
+langchain-community==0.4.1    # 智谱
+PyJWT==2.10.1                 # 智谱请求签名，需显式安装
+
+# 3、配置与结构化输出
+python-dotenv==1.2.1
+pydantic==2.12.5
+
+# 4、RAG 文档切分
+langchain-text-splitters==1.1.1

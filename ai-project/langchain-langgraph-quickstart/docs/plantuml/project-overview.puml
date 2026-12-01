@@ -1,0 +1,80 @@
+@startdot
+digraph IceCreamShop {
+  graph [bgcolor="#FFFCF7", pad=0.20, dpi=156]
+  node [shape=plain, fontname="Hiragino Sans GB", fontsize=16, fontcolor="#362F35"]
+
+!procedure $heading($title)
+<TR><TD ALIGN="LEFT" HEIGHT="43"><FONT COLOR="#49263D" POINT-SIZE="22"><B>$title</B></FONT></TD></TR>
+!endprocedure
+
+' 每条路径从上往下读；相同位置依次放问题、过程和回答，方便横向比较。
+!procedure $path($ink, $paper, $tint, $concept, $title, $question, $process, $answer)
+<TD VALIGN="TOP">
+  <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11">
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="$ink" WIDTH="264"><FONT COLOR="#FFFFFF" POINT-SIZE="14">$concept</FONT><BR/><FONT COLOR="#FFFFFF" POINT-SIZE="23"><B>$title</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="$paper" HEIGHT="65"><FONT COLOR="$ink" POINT-SIZE="18"><B>$question</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" VALIGN="TOP" BGCOLOR="$paper" HEIGHT="111">$process</TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="$tint" HEIGHT="68"><FONT COLOR="$ink"><B>$answer</B></FONT></TD></TR>
+  </TABLE>
+</TD>
+!endprocedure
+
+story [label=<
+  <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+    <TR><TD ALIGN="LEFT" BGCOLOR="#49263D" CELLPADDING="17">
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
+        <TR><TD ALIGN="LEFT"><FONT COLOR="#F6D5DE" POINT-SIZE="16">冰淇淋店里的 <B>AI 点单助手</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT" HEIGHT="52"><FONT COLOR="#FFFFFF" POINT-SIZE="32"><B>一张图看懂 LangChain + LangGraph</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT"><FONT COLOR="#FFF3ED" POINT-SIZE="17">LangChain 把模型、资料和工具接起来。LangGraph 按设定的路线运行，让它们一起回答顾客的问题。</FONT></TD></TR>
+      </TABLE>
+    </TD></TR>
+    <TR><TD HEIGHT="8"></TD></TR>
+
+    $heading("同一家店，三个问题。答案从哪儿来？")
+    <TR><TD>
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR>
+        $path("#67364F", "#F8EFF2", "#F0DDE5", "普通问答", "直接问模型", "“草莓用英语怎么说？”", "把这句话交给模型。<BR/>模型用学过的语言知识，<BR/>直接说出草莓的英文。", "“strawberry”")
+        <TD WIDTH="8"></TD>
+        $path("#285649", "#EFF6EF", "#DCECE1", "知识库问答 · RAG", "先翻店规", "“一杯能装两种口味吗？”", "先把《点单说明》分成小段。<BR/>有人问时，程序按意思找出<BR/>讲“口味”的那段原文，<BR/>连同问题和出处交给模型。", "“可以。《点单说明》写着，<BR/>每杯最多选两种口味。”")
+        <TD WIDTH="8"></TD>
+        $path("#795429", "#FBF4E8", "#F2E3C8", "工具调用 · Agent", "请收银工具查价", "“10 元够买两球<BR/>草莓冰淇淋吗？”", "模型请求查价，Agent 调用工具。<BR/>工具按每球 4 元算出两球 8 元。<BR/>Agent 把结果送回模型，<BR/>模型就能回答。", "“够！两球 8 元，<BR/>还剩 2 元。”")
+      </TR></TABLE>
+    </TD></TR>
+    <TR><TD HEIGHT="9"></TD></TR>
+
+    $heading("LangGraph：同一家店，为什么查价要多走两步？")
+    <TR><TD ALIGN="LEFT">
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2" CELLPADDING="9">
+        <TR>
+          <TD ALIGN="LEFT" BGCOLOR="#F8EFF2"><B>问草莓的英文</B></TD>
+          <TD ALIGN="LEFT" BGCOLOR="#F8EFF2">模型直接回答 → 结束</TD>
+        </TR>
+        <TR>
+          <TD ALIGN="LEFT" BGCOLOR="#FBF4E8"><B>问 10 元够不够</B></TD>
+          <TD ALIGN="LEFT" BGCOLOR="#FBF4E8">模型请求查价 → 收银工具报 8 元 → 模型回答“够” → 结束</TD>
+        </TR>
+        <TR><TD COLSPAN="2" ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#E9EDF0">模型和收银工具是<B>节点</B>，箭头是<B>边</B>。模型发出工具请求，就走向收银工具。<BR/>这张图的<B>状态</B>是共用的消息记录。工具把“8 元”写进去，模型读到报价就能回答顾客。</TD></TR>
+      </TABLE>
+    </TD></TR>
+    <TR><TD HEIGHT="9"></TD></TR>
+
+    $heading("开店时，怎样用好这个助手？")
+    <TR><TD>
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2" CELLPADDING="9">
+        <TR>
+          <TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2EDEF"><B>提示词模板</B>　告诉模型怎么答<BR/>固定店规“问价先查收银机”，每次填入客人的新问题。</TD>
+          <TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2EDEF"><B>上下文与记忆</B>　记得我爱吃草莓吗？<BR/>同一段聊天可以翻记录。新开聊天，就按会员号取回已存的偏好。</TD>
+        </TR>
+        <TR>
+          <TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2EDEF"><B>结构化输出</B>　让点单屏读得懂<BR/>用 Pydantic 定好小票的三格，再填入草莓、2 球、8 元。</TD>
+          <TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#F2EDEF"><B>中间件</B>　查价卡住了怎么办？<BR/>工具超时可以重试，也能给每次问答设定模型调用上限。</TD>
+        </TR>
+      </TABLE>
+    </TD></TR>
+    <TR><TD HEIGHT="9"></TD></TR>
+
+    <TR><TD ALIGN="LEFT" BGCOLOR="#E9EDF0" CELLPADDING="12"><FONT COLOR="#304F61"><B>LangSmith</B></FONT>　查价慢在哪一步？打开追踪，就能看到模型的请求、工具的报价和每一步的耗时。</TD></TR>
+  </TABLE>
+>]
+}
+@enddot

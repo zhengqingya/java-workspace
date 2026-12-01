@@ -11,6 +11,7 @@
 #### AI 学习
 
 - [spring-ai-alibaba-demo](ai-project/spring-ai-alibaba-demo)
+- [LangChain + LangGraph 快速入门](ai-project/langchain-langgraph-quickstart)
 
 #### SpringBoot系列
 
